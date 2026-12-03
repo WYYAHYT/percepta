@@ -1,0 +1,20 @@
+server:
+  request_timeout_ms: 240000
+warmup:
+  enabled: false
+pipeline:
+  default: [yoloe_26]
+tools:
+  yoloe_26:
+    enabled: true
+    backend: subprocess
+    python: uv_envs/yoloe-26/.venv/bin/python
+    timeout_s: 180
+    device: cuda
+    verify_weights: always
+    checkpoint_sha256: "48f24206bc8680d60cbbfa296b0140da849669b9515058b72f5a945142df0654"
+    text_encoder_sha256: "35d7f213e4d75f38514e4656ad3cb91158bd33e3805d8ac349f23b186f66982f"
+    checkpoint: checkpoints/yoloe-26/yoloe-26s-seg.pt
+    text_encoder: checkpoints/yoloe-26/mobileclip2_b.ts
+    adapter_options:
+      clip_source_dir: models/ultralytics-CLIP

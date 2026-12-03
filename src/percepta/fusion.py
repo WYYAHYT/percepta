@@ -48,7 +48,7 @@ from . import geometry as geo
 from . import hull
 from ._calibration import pinhole_intrinsics, rigid_transform
 from .masks import decode_depth, to_array
-from .schema import Geometry, PerceiveOptions, Percept
+from .schema import DepthRef, Geometry, PerceiveOptions, Percept, Provenance
 from .tools.base import build_provenance, make_percept
 
 __all__ = [
@@ -113,12 +113,15 @@ class _View:
     T: np.ndarray
     score: float
     depth: np.ndarray | None = None
+    depth_provenance: Provenance | None = None
     calibration_id: str | None = None
     image_sha256: dict[str, str] = field(default_factory=dict)
 
 
 def _collect_views(
-    percepts: list[Percept] | None, calibration: dict[str, Any]
+    percepts: list[Percept] | None,
+    calibration: dict[str, Any],
+    estimated_depth: dict[str, tuple[DepthRef, Provenance]],
 ) -> list[_View]:
     """Pick the best-scoring usable mask per camera; reject malformed camera matrices.
 
@@ -140,11 +143,12 @@ def _collect_views(
         T = rigid_transform(calib.T_world_cam)
         expected = (int(calib.height), int(calib.width))
         depth: np.ndarray | None = None
-        if calib.depth is not None:
+        depth_ref, depth_provenance = calib.depth, None
+        if depth_ref is None and camera in estimated_depth:
+            depth_ref, depth_provenance = estimated_depth[camera]
+        if depth_ref is not None and depth_ref.shape == expected:
             try:
-                depth = decode_depth(calib.depth.data, calib.depth.shape)
-                if depth.shape != expected:
-                    depth = None
+                depth = decode_depth(depth_ref.data, expected)
             except (ValueError, TypeError):
                 depth = None
         hashes = dict(getattr(getattr(percept, "provenance", None), "image_sha256", {}) or {})
@@ -166,6 +170,7 @@ def _collect_views(
                 T=T,
                 score=float(observation.score),
                 depth=depth,
+                depth_provenance=depth_provenance,
                 calibration_id=calib.id,
                 image_sha256=hashes,
             )
@@ -249,6 +254,7 @@ def _fuse_depth(views: list[_View]) -> tuple[Geometry, dict[str, Any]] | None:
     view_centers: list[np.ndarray] = []
     used: list[str] = []
     warnings: list[str] = []
+    depth_models: dict[str, dict[str, Any]] = {}
     for view in views:
         if view.depth is None:
             continue
@@ -260,6 +266,8 @@ def _fuse_depth(views: list[_View]) -> tuple[Geometry, dict[str, Any]] | None:
         clouds.append(points)
         view_centers.append(np.median(points, axis=0))
         used.append(view.camera)
+        if view.depth_provenance is not None:
+            depth_models[view.camera] = view.depth_provenance.model_dump(mode="json")
     if not clouds:
         return None
 
@@ -295,6 +303,9 @@ def _fuse_depth(views: list[_View]) -> tuple[Geometry, dict[str, Any]] | None:
         "points": int(merged.shape[0]),
         "warnings": warnings,
     }
+    if depth_models:
+        extras["depth_provenance"] = depth_models
+        warnings.append("estimated_depth_uncertainty_uncalibrated")
     return geometry, extras
 
 
@@ -860,6 +871,8 @@ def fuse(
     calibration: dict[str, Any],
     context: dict[str, Any],
     options: PerceiveOptions | None = None,
+    *,
+    estimated_depth: dict[str, tuple[DepthRef, Provenance]] | None = None,
 ) -> Percept | None:
     """Fuse upstream per-camera percepts into one world-frame ``Geometry``.
 
@@ -869,6 +882,8 @@ def fuse(
             in metres, with ``p_world = T_world_cam @ p_cam_h``.
         context: Request context, including ``table_plane``/``table_z`` and prism tunables.
         options: Request options; ``fuse=False`` disables geometry.
+        estimated_depth: Camera name to aligned float32 camera +Z depth in metres and
+            its provenance. Used when the caller did not supply depth for that camera.
 
     Returns:
         An ok ``Percept`` with world geometry, finite uncertainty and method/warnings in
@@ -885,7 +900,7 @@ def fuse(
     started = time.perf_counter()
     if options is not None and getattr(options, "fuse", True) is False:
         return None
-    views = _collect_views(percepts, calibration or {})
+    views = _collect_views(percepts, calibration or {}, estimated_depth or {})
     if not views:
         return None
     context = dict(context or {})

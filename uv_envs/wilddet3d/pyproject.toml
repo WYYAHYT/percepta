@@ -1,0 +1,38 @@
+[project]
+name = "percepta-wilddet3d-env"
+version = "0.1.0"
+description = "Isolated WildDet3D prompted 3D detector runtime"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+  "torch==2.10.0+cu128",
+  "torchvision==0.25.0+cu128",
+  "numpy>=1.26,<2",
+  "pillow>=10",
+  "vis4d==1.0.0",
+  "einops>=0.8",
+  "timm>=1.0,<2",
+  "transformers>=4.49,<5",
+  "huggingface-hub>=0.34,<1",
+  "ftfy==6.1.1",
+  "regex",
+  "iopath>=0.1.10",
+  "setuptools<80",
+  "opencv-python<4.12",
+  "plyfile>=1",
+  "ninja>=1.11",
+  "pydantic>=2",
+]
+
+[tool.uv]
+# Vis4D pins Pydantic 1 for its engine; the inference modules here use only NumPy and Torch.
+override-dependencies = ["pydantic>=2"]
+environments = ["sys_platform == 'linux' and platform_machine == 'x86_64'"]
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu128" }
+torchvision = { index = "pytorch-cu128" }

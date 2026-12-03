@@ -40,6 +40,14 @@ ENTRY_POINT_GROUP = "percepta.tools"
 BUILTIN_TOOLS: dict[str, str] = {
     "fake": "percepta.tools.fake:FakeTool",
     "sam3": "percepta.tools.sam3:Sam3Tool",
+    "mono_depth": "percepta.tools.mono_depth:MonoDepthTool",
+    "yoloe_26": "percepta.tools.segmentation:YoloE26Tool",
+    "yolo26_seg": "percepta.tools.segmentation:Yolo26SegTool",
+    "sam2": "percepta.tools.segmentation:Sam2Tool",
+    "grounded_sam2": "percepta.tools.segmentation:GroundedSam2Tool",
+    "sam_v": "percepta.tools.sam_v:SamVTool",
+    "sam3_1": "percepta.tools.sam3_1:Sam31Tool",
+    "wilddet3d": "percepta.tools.wilddet3d:WildDet3DTool",
     "multi_view_3d": "percepta.tools.multi_view_3d:MultiView3DTool",
 }
 

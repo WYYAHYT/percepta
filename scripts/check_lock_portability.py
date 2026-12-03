@@ -21,6 +21,7 @@ Exit codes: 0 = portable, 1 = problem found, 2 = no lockfiles discovered.
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import sys
 from collections import Counter
@@ -53,16 +54,19 @@ KNOWN_MIRRORS = {
 }
 
 _URL_HOST = re.compile(r"https?://([A-Za-z0-9._-]+)")
-_SKIP_DIRS = {".git", ".venv", "venv", "node_modules", "__pycache__", ".mypy_cache"}
+_SKIP_DIRS = {
+    ".git", ".venv", ".venvs", "venv", "node_modules", "__pycache__", ".mypy_cache",
+    "checkpoints", "models", "weights",
+}
 
 
 def find_lockfiles(root: Path = ROOT) -> list[Path]:
     """Every ``uv.lock`` in the tree, excluding generated virtualenvs."""
     found: list[Path] = []
-    for path in root.rglob("uv.lock"):
-        if any(part in _SKIP_DIRS for part in path.parts):
-            continue
-        found.append(path)
+    for directory, children, files in os.walk(root):
+        children[:] = [name for name in children if name not in _SKIP_DIRS]
+        if "uv.lock" in files:
+            found.append(Path(directory) / "uv.lock")
     return sorted(found)
 
 

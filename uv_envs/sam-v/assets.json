@@ -1,0 +1,32 @@
+{
+  "model": "sam-v",
+  "license": "SAM-V and VGGT weights CC BY-NC 4.0, HQ-SAM Apache-2.0",
+  "sources": [
+    {
+      "directory": "SAM-V",
+      "url": "https://github.com/gong208/SAM-V.git",
+      "revision": "33fab24c1d0d21ac56f4e471abf30c6de3e7018b",
+      "submodules": [
+        "submodules/sam-hq",
+        "submodules/vggt"
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "path": "sam-v/sam_v_stage2.pth",
+      "url": "https://huggingface.co/Frank-Gong123/SAM-V/resolve/192c8e21f6ffba23148bbac2c457511a0b3e8604/sam_v_stage2.pth",
+      "sha256": "0e3858ffe2a04b739243a62a38453df3dc1721e0762a5a0be214286acb0af90a"
+    },
+    {
+      "path": "sam-v/vggt_1b.pt",
+      "url": "https://huggingface.co/facebook/VGGT-1B/resolve/860abec7937da0a4c03c41d3c269c366e82abdf9/model.pt",
+      "sha256": "d15bf50a8615c8225ed48b51ea5cac673d82442ec0309036df555a053253afe0"
+    },
+    {
+      "path": "sam-v/sam_vit_h_4b8939.pth",
+      "url": "https://huggingface.co/lkeab/hq-sam/resolve/09b02a333b37772133eff3997bdba997867374b7/sam_hq_vit_h.pth",
+      "sha256": "a7ac14a085326d9fa6199c8c698c4f0e7280afdbb974d2c4660ec60877b45e35"
+    }
+  ]
+}

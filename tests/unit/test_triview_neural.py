@@ -32,21 +32,66 @@ def context():
                                     for i, name in enumerate(names)})
 
 
-@pytest.mark.parametrize("model", ["da3", "mvsanywhere"])
+@pytest.mark.parametrize("model", ["da3", "mvsanywhere", "map-anything", "vggt-omega"])
 def test_metric_depth_yields_world_geometry_and_model_provenance(tmp_path, monkeypatch, model):
     backend = worker(monkeypatch)
-    monkeypatch.setattr(module, "MultiViewBackend", lambda **kwargs: backend)
+    arguments = {}
+
+    def construct(**kwargs):
+        arguments.update(kwargs)
+        return backend
+
+    monkeypatch.setattr(module, "MultiViewBackend", construct)
     tool = module.Triview3DTool()
     try:
-        tool.load(deployment(tmp_path, model))
+        config = deployment(tmp_path, model)
+        if model == "map-anything":
+            config.update(encoder_source_dir=str(tmp_path / "dinov2"), process_res=252)
+        tool.load(config)
+        if model == "map-anything":
+            assert arguments["backend_factory"] == "percepta.backends.map_anything_adapter:MapAnythingAdapter"
+            assert arguments["backend_args"]["model_config"] == config["model_config"]
+            assert arguments["backend_args"]["encoder_source_dir"] == config["encoder_source_dir"]
+            assert arguments["backend_args"]["process_res"] == 252
+        if model == "vggt-omega":
+            assert arguments["backend_factory"] == "percepta.backends.vggt_omega_adapter:VGGTOmegaAdapter"
+            assert arguments["backend_args"] == {key: config[key] for key in ("source_dir", "checkpoint")}
         result = tool.perceive(context(), [])[0]
         assert result.status == "ok" and result.geometry.frame == "world"
         assert result.geometry.views_used == 3 and result.geometry.centroid[2] == pytest.approx(1.25)
+        if model in {"map-anything", "vggt-omega"}:
+            assert result.geometry.uncertainty_m is None
+        else:
+            assert result.geometry.uncertainty_m == 0.03
         assert result.extras["geometry_scope"] == "whole_scene_visible_surface"
         assert result.extras["confidence_available"] is True
         assert result.provenance.model_sha256 and result.provenance.model
         assert result.geometry.method == f"triview_{model}"
         assert backend.describe()["calls"] == 1
+    finally:
+        tool.close()
+
+
+def test_omega_alignment_failure_is_visible_and_allows_later_requests(tmp_path, monkeypatch):
+    backend = worker(monkeypatch)
+    monkeypatch.setattr(module, "MultiViewBackend", lambda **kwargs: backend)
+    infer = backend.infer
+
+    def reject_first(*args):
+        result = infer(*args)
+        if backend.describe()["calls"] == 1:
+            result.diagnostics = {**result.diagnostics, "metric_alignment_error": "poor baseline fit"}
+        return result
+
+    monkeypatch.setattr(backend, "infer", reject_first)
+    tool = module.Triview3DTool()
+    try:
+        tool.load(deployment(tmp_path, "vggt-omega"))
+        result = tool.perceive(context(), [])[0]
+        assert (result.status, result.message, result.geometry) == ("unavailable", "poor baseline fit", None)
+        assert result.extras["code"] == "metric_alignment_failed"
+        assert tool.perceive(context(), [])[0].status == "ok"
+        assert backend.describe()["calls"] == 2
     finally:
         tool.close()
 

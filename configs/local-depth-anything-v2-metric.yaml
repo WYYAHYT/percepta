@@ -1,0 +1,17 @@
+# Depth Anything V2 Metric Hypersim Small deployment. See uv_envs/depth-anything-v2-metric/assets.json.
+pipeline:
+  default: [mono_depth]
+tools:
+  mono_depth:
+    enabled: true
+    backend: subprocess
+    model: depth-anything-v2-metric
+    python: uv_envs/depth-anything-v2-metric/.venv/bin/python
+    checkpoint: checkpoints/depth-anything-v2-metric/depth_anything_v2_metric_hypersim_vits.pth
+    checkpoint_sha256: "b782898d8a3e8be1f639de33837ed85e9b4b73e40f8f5e5cd99067588d722545"
+    verify_weights: always
+    source_dir: models/Depth-Anything-V2
+    startup_timeout_s: 180
+    timeout_s: 120
+warmup:
+  enabled: false

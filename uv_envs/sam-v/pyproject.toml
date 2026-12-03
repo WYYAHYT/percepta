@@ -1,0 +1,32 @@
+[project]
+name = "percepta-sam-v-env"
+version = "0.1.0"
+description = "Isolated inference runtime for sam-v"
+requires-python = ">=3.10,<3.11"
+dependencies = [
+  "torch==2.10.0+cu128",
+  "torchvision==0.25.0+cu128",
+  "numpy==1.26.1",
+  "timm==1.0.22",
+  "einops==0.8.1",
+  "huggingface-hub>=0.34,<2",
+  "opencv-python==4.11.0.86",
+  "pydantic>=2",
+  "pillow",
+  "gitpython",
+  "scikit-image",
+  "scikit-learn",
+  "matplotlib",
+  "scipy",
+  "tqdm",
+  "pyyaml",
+]
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu128" }
+torchvision = { index = "pytorch-cu128" }

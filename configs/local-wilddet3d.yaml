@@ -1,0 +1,30 @@
+# WildDet3D Stage 3. Run from the repository root.
+server:
+  host: 127.0.0.1
+  port: 8799
+  max_queue: 2
+  request_timeout_ms: 600000
+pipeline:
+  default: [wilddet3d]
+tools:
+  wilddet3d:
+    enabled: true
+    backend: subprocess
+    python: uv_envs/wilddet3d/.venv/bin/python
+    source_dir: models/WildDet3D
+    utils3d_source_dir: models/utils3d-optigeo
+    hf_cache: checkpoints/wilddet3d/hub
+    device: cuda
+    checkpoint: checkpoints/wilddet3d/wilddet3d_alldata_all_prompt_v1.0.pt
+    checkpoint_sha256: f8b6a9e548f733ba62625a0d2adc4b0f4fdb6007ee11d9927f9c1027010fee57
+    verify_weights: always
+  fake:
+    enabled: false
+  sam3:
+    enabled: false
+  multi_view_3d:
+    enabled: false
+cache:
+  enabled: false
+warmup:
+  enabled: false

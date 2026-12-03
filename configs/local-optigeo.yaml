@@ -1,0 +1,18 @@
+# OptiGeo deployment. See uv_envs/optigeo/assets.json.
+pipeline:
+  default: [mono_depth]
+tools:
+  mono_depth:
+    enabled: true
+    backend: subprocess
+    model: optigeo
+    python: uv_envs/optigeo/.venv/bin/python
+    checkpoint: checkpoints/optigeo/OptiGeo.pt
+    checkpoint_sha256: "d0941b669d41eea9ccc63b831232f3d70791980ea339d2bf3421e437bb3f9292"
+    verify_weights: always
+    source_dir: models/OptiGeo
+    support_source_dirs: [models/utils3d-optigeo]
+    startup_timeout_s: 180
+    timeout_s: 120
+warmup:
+  enabled: false

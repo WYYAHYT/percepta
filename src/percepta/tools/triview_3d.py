@@ -12,8 +12,8 @@ Two strategies, because they answer different questions
 resulting points in the world frame. It is the route that needs no new model, and it is honest
 about what it is: three two-view measurements combined, not one three-view inference.
 
-``method="mvs"`` uses an independently deployed MVSAnywhere or DA3-BASE model. These
-networks jointly consume three calibrated views; metric depth is returned on the input grid.
+``method="mvs"`` uses an independently deployed MVSAnywhere, DA3-BASE, MapAnything or VGGT-Omega
+model. It jointly processes the three views and returns metric depth on the input grid.
 
 Why merging must happen in the world frame
 ------------------------------------------
@@ -72,9 +72,17 @@ from .stereo_3d import (
 TOOL_NAME = "triview_3d"
 TOOL_VERSION = "0.1.0"
 
+_TRIVIEW_MODELS = {
+    "da3": "DA3-BASE",
+    "mvsanywhere": "MVSAnywhere-HERO",
+    "map-anything": "MapAnything Apache",
+    "vggt-omega": "VGGT-Omega 1B-512",
+}
+
 ERR_NEEDS_THREE_VIEWS = "triview_needs_three_calibrated_views"
 ERR_BACKEND_NOT_CONFIGURED = "backend_not_configured"
 ERR_NO_USABLE_PAIR = "no_usable_pair"
+ERR_METRIC_ALIGNMENT_FAILED = "metric_alignment_failed"
 
 
 def _pair_points(
@@ -160,24 +168,34 @@ class Triview3DTool(BaseTool):
 
             return
         model = self.config.get("triview_backend")
-        if model not in {"mvsanywhere", "da3"}:
-            raise ToolUnavailable("triview mvs requires a deployed mvsanywhere or da3 backend")
+        if model not in _TRIVIEW_MODELS:
+            raise ToolUnavailable(f"triview mvs requires one of: {', '.join(_TRIVIEW_MODELS)}")
         try:
             weights = resolve_weights(self.config.get("checkpoint"), config=self.config,
                                       verify=self.config.get("verify_weights", "if-declared"), what=f"{model} checkpoint")
             if weights.path is None:
                 raise WeightError(f"{model} requires a local checkpoint")
             arguments = {"source_dir": self.config.get("source_dir"), "checkpoint": str(weights.path)}
-            if model == "da3":
+            if model in {"da3", "map-anything"}:
                 model_config = resolve_weights(
                     self.config.get("model_config", str(weights.path.with_name("config.json"))),
                     expected_sha256=self.config.get("model_config_sha256"),
-                    verify=self.config.get("verify_weights", "if-declared"), what="DA3 model config",
+                    verify=self.config.get("verify_weights", "if-declared"), what=f"{model} model config",
                 )
                 if model_config.path is None:
-                    raise WeightError("DA3 requires a local model config")
-                arguments.update(model_config=str(model_config.path), process_res=self.config.get("process_res", 504))
-                factory = "percepta.backends.da3_adapter:DA3Adapter"
+                    raise WeightError(f"{model} requires a local model config")
+                arguments["model_config"] = str(model_config.path)
+                if model == "da3":
+                    arguments["process_res"] = self.config.get("process_res", 504)
+                    factory = "percepta.backends.da3_adapter:DA3Adapter"
+                else:
+                    arguments.update(
+                        process_res=self.config.get("process_res", 518),
+                        encoder_source_dir=self.config.get("encoder_source_dir"),
+                    )
+                    factory = "percepta.backends.map_anything_adapter:MapAnythingAdapter"
+            elif model == "vggt-omega":
+                factory = "percepta.backends.vggt_omega_adapter:VGGTOmegaAdapter"
             else:
                 arguments.update(image_height=self.config.get("image_height", 480), image_width=self.config.get("image_width", 640),
                                  num_refinement_steps=self.config.get("num_refinement_steps", 1))
@@ -440,6 +458,8 @@ class Triview3DTool(BaseTool):
             return _error_percept(self, ctx, started, ERR_INVALID_CALIBRATION, str(exc))
         except BackendUnavailable as exc:
             raise ToolUnavailable(str(exc)) from exc
+        if self._neural_backend == "vggt-omega" and (error := result.diagnostics.get("metric_alignment_error")):
+            return _error_percept(self, ctx, started, ERR_METRIC_ALIGNMENT_FAILED, error, status="unavailable")
         clouds, contributing = [], []
         for index, name in enumerate(names):
             depth = result.depth[index]
@@ -451,13 +471,15 @@ class Triview3DTool(BaseTool):
             return []
         points = np.concatenate(clouds)
         lower, upper = geo.percentile_bbox3d(points)
+        legacy_uncertainty = self._neural_backend in {"da3", "mvsanywhere"}
         geometry = Geometry(
             frame="world", centroid=np.median(points, axis=0).tolist(), bbox3d_min=lower, bbox3d_max=upper,
             top_z=float(geo.top_z_from_points(points)), yaw_rad=float(geo.yaw_from_points(points[:, :2])),
-            uncertainty_m=0.03, views_used=len(contributing), method=f"triview_{self._neural_backend}",
+            uncertainty_m=0.03 if legacy_uncertainty else None,
+            views_used=len(contributing), method=f"triview_{self._neural_backend}",
         )
         provenance = self._provenance(ctx, started, camera=names[0], images=dict(zip(names, images, strict=True)),
-                                      model={"da3": "DA3-BASE", "mvsanywhere": "MVSAnywhere-HERO"}[self._neural_backend],
+                                      model=_TRIVIEW_MODELS[self._neural_backend],
                                       model_sha256=self._model_sha256, calibration_id=ctx.calibration[names[0]].id)
         return [make_percept(
             percept_id="triview-" + "-".join(names), status="ok", camera=names[0], provenance=provenance, geometry=geometry,
@@ -465,7 +487,10 @@ class Triview3DTool(BaseTool):
                     "geometry_scope": "whole_scene_visible_surface", "points": len(points), "views": contributing,
                     "depth_unit": "m", "valid_fraction": float((result.depth > 0).mean()), "runtime": self._backend.describe(),
                     "confidence_available": result.confidence is not None,
-                    "uncertainty_model": "uncalibrated 0.03 m assumption; model confidence is not a metric error bound",
+                    "uncertainty_model": (
+                        "uncalibrated 0.03 m assumption; model confidence is not a metric error bound"
+                        if legacy_uncertainty else "metric depth uncertainty has not been calibrated"
+                    ),
                     "warnings": ["neural_depth_uncertainty_uncalibrated", "geometry_is_scene_visible_surface"]},
         )]
 

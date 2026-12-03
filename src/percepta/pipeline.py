@@ -310,7 +310,7 @@ class PipelineRunner:
                 if fused is None:
                     _add_warning(warnings, "geometry_unavailable")
             else:
-                fused = self._fuse(percepts, request, warnings, timings)
+                fused = self._fuse(percepts, ctx, warnings, timings)
         self._collect_tool_warnings(percepts, fused, warnings)
 
         log.debug(
@@ -491,9 +491,14 @@ class PipelineRunner:
         upstream: list[Percept],
         warnings: list[str],
     ) -> list[Percept]:
-        # The cache only applies to the first (image-conditioned) stage: a later stage also
-        # depends on upstream percepts, which the spec §11.4 key does not cover.
-        cache = self.cache if (ctx.options.cache and not upstream) else None
+        # The key covers images and prompts, not calibration, request context, or intermediate
+        # depth that must be published afresh for downstream geometry.
+        cache = (
+            self.cache
+            if ctx.options.cache and not upstream and caps.kind != "depth"
+            and getattr(tool, "cacheable", True)
+            else None
+        )
 
         cached: dict[int, list[Percept]] = {}
         misses: list[tuple[int, Prompt]] = []
@@ -741,12 +746,12 @@ class PipelineRunner:
     def _fuse(
         self,
         percepts: list[Percept],
-        request: PerceiveRequest,
+        ctx: ToolContext,
         warnings: list[str],
         timings: dict[str, float],
     ) -> Percept | None:
         """Run ``percepta.fusion.fuse`` when configured and importable (spec §5.3, §9)."""
-        if not request.options.fuse or not percepts:
+        if not ctx.options.fuse or not percepts:
             return None
         try:
             from .fusion import fuse  # noqa: PLC0415 - optional module owned by `geometry`
@@ -757,9 +762,10 @@ class PipelineRunner:
         started = time.perf_counter()
         fused = fuse(
             percepts,
-            request.calibration,
-            request.context,
-            request.options,
+            ctx.calibration,
+            ctx.context,
+            ctx.options,
+            estimated_depth=ctx.extras.get("depth_by_camera"),
         )
         timings["fuse"] = _elapsed_ms(started)
         if fused is None:

@@ -155,6 +155,7 @@ class FoundationStereoBackend:
         env["HF_HUB_OFFLINE"] = "1"
         env["HF_DATASETS_OFFLINE"] = "1"
         env["HF_HUB_DISABLE_TELEMETRY"] = "1"
+        env["PYTHONDONTWRITEBYTECODE"] = "1"
         if self.hf_cache:
             env["HF_HUB_CACHE"] = self.hf_cache
             env["HUGGINGFACE_HUB_CACHE"] = self.hf_cache

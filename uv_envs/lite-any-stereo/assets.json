@@ -1,0 +1,21 @@
+{
+  "model": "Lite Any Stereo V2 Small",
+  "license": "MIT",
+  "sources": [
+    {
+      "url": "https://github.com/TomTomTommi/LiteAnyStereo",
+      "revision": "8c97bd4c4da3712c2ac60003a23201dfdb5935f4",
+      "directory": "LiteAnyStereo"
+    }
+  ],
+  "weights": {
+    "repo_id": "tomtomtommi/LiteAnyStereoV2",
+    "revision": "17788d91618646fa781a14462e2926a034b9f49d",
+    "files": [
+      {
+        "filename": "LAS2_S.pth",
+        "sha256": "dda5ad5495710466f7e5c5a2dff395223893ef68a17d57d88e7ea7dfbb9d08e1"
+      }
+    ]
+  }
+}

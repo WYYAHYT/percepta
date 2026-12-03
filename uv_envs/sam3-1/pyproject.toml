@@ -1,0 +1,37 @@
+[project]
+name = "percepta-sam3-1-env"
+version = "0.1.0"
+description = "Isolated runtime for the official SAM 3.1 Multiplex release"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "torch==2.10.0+cu128",
+  "torchvision==0.25.0+cu128",
+  "numpy>=1.26,<2",
+  "timm>=1.0.17",
+  "tqdm",
+  "ftfy==6.1.1",
+  "regex",
+  "iopath>=0.1.10",
+  "typing-extensions",
+  "huggingface-hub",
+  "pillow",
+  "einops",
+  "psutil",
+  "scipy",
+  "pycocotools",
+  "pydantic>=2",
+  # The release uses pkg_resources to resolve its bundled tokenizer vocabulary.
+  "setuptools<82",
+]
+
+[tool.uv]
+environments = ["sys_platform == 'linux'"]
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu128" }
+torchvision = { index = "pytorch-cu128" }

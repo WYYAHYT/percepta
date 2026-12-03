@@ -1,0 +1,12 @@
+{
+  "model": "yolo26-seg",
+  "license": "AGPL-3.0 or Enterprise",
+  "sources": [],
+  "assets": [
+    {
+      "path": "yolo26-seg/yolo26n-seg.pt",
+      "url": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26n-seg.pt",
+      "sha256": "361fbfabab285c3237700b6bb91d7ecfa602cd945fffda8dbe1242829b71e73f"
+    }
+  ]
+}

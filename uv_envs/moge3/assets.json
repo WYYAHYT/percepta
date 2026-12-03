@@ -1,0 +1,31 @@
+{
+  "model": "MoGe-3 ViT-L",
+  "license": "MIT",
+  "sources": [
+    {
+      "url": "https://github.com/microsoft/MoGe.git",
+      "revision": "74fbce054ebed49800de42d0ad0e83495065719a",
+      "directory": "models/MoGe",
+      "include": [
+        "/moge/"
+      ]
+    },
+    {
+      "url": "https://github.com/EasternJournalist/utils3d-moge.git",
+      "revision": "62f09d58509485564e24d5d9f6aac9ee9ebc0c37",
+      "directory": "models/utils3d-moge"
+    },
+    {
+      "url": "https://github.com/JeffreyXiang/FlexGEMM.git",
+      "revision": "b2fadb29d41846c7981ade6801ffc689fae119cf",
+      "directory": "models/FlexGEMM"
+    }
+  ],
+  "files": [
+    {
+      "url": "https://huggingface.co/Ruicheng/moge-3-vitl/resolve/184008f877d7ad1ad4c2cd2182a9bd1f63d0e5be/model.pt",
+      "path": "checkpoints/moge3/model.pt",
+      "sha256": "9b41b7b9f65ad80aab7ad686f5e9cc0d1fd33f1964022618dfbcd52fc1fb7925"
+    }
+  ]
+}

@@ -58,24 +58,26 @@ def build_backend(config: dict) -> object:
     return factory(**dict(config.get("backend_args") or {}))
 
 
-def _emit(frame: ResponseFrame) -> None:
-    write_frame(sys.stdout.buffer, encode_response(frame))
-
-
 def _error_frame(exc: BaseException, kind: str) -> ResponseFrame:
     return ResponseFrame(status="error", error=f"{type(exc).__name__}: {exc}", error_kind=kind)
 
 
-def serve(config: dict) -> int:
+def serve(config: dict, stdout=None) -> int:
     """Main loop. Returns a process exit code."""
+    if stdout is None:
+        stdout = sys.stdout.buffer
+
+    def emit(frame: ResponseFrame) -> None:
+        write_frame(stdout, encode_response(frame))
+
     try:
         backend = build_backend(config)
     except Exception as exc:  # noqa: BLE001 - report, do not crash silently
         traceback.print_exc(file=sys.stderr)
-        _emit(_error_frame(exc, "unavailable"))
+        emit(_error_frame(exc, "unavailable"))
         return 1
 
-    _emit(ResponseFrame(status="ready"))
+    emit(ResponseFrame(status="ready"))
     stdin = sys.stdin.buffer
 
     try:
@@ -86,7 +88,7 @@ def serve(config: dict) -> int:
             try:
                 request: RequestFrame = decode_request(payload)
             except ProtocolError as exc:
-                _emit(_error_frame(exc, "invalid_request"))
+                emit(_error_frame(exc, "invalid_request"))
                 continue
 
             if request.shutdown:
@@ -97,13 +99,13 @@ def serve(config: dict) -> int:
                     backend.set_image(request.image, request.depth)
                     if request.prompt_json == "":
                         # prepare-only frame: acknowledge so set_image() can return.
-                        _emit(ResponseFrame(status="ok"))
+                        emit(ResponseFrame(status="ok"))
                         continue
                 from percepta.schema import Prompt  # imported lazily: worker may be slim
 
                 prompt = Prompt.model_validate_json(request.prompt_json)
                 masks, boxes, scores = backend.segment(prompt)
-                _emit(
+                emit(
                     ResponseFrame(
                         status="ok",
                         masks=None if masks is None or masks.size == 0 else masks,
@@ -114,7 +116,7 @@ def serve(config: dict) -> int:
             except Exception as exc:  # noqa: BLE001 - one bad request must not kill the worker
                 kind = "invalid_request" if isinstance(exc, (BackendRequestError, ValueError, KeyError)) else "unavailable"
                 traceback.print_exc(file=sys.stderr)
-                _emit(_error_frame(exc, kind))
+                emit(_error_frame(exc, kind))
     finally:
         try:
             backend.close()
@@ -122,7 +124,7 @@ def serve(config: dict) -> int:
             pass
 
 
-def main(argv: list[str] | None = None) -> int:
+def main(argv: list[str] | None = None, *, stdout=None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     logging.basicConfig(
         level=logging.INFO,
@@ -137,7 +139,7 @@ def main(argv: list[str] | None = None) -> int:
     except json.JSONDecodeError as exc:
         print(f"invalid worker config JSON: {exc}", file=sys.stderr)
         return 2
-    return serve(config)
+    return serve(config, stdout=stdout)
 
 
 if __name__ == "__main__":  # pragma: no cover - exercised through the backend

@@ -1,0 +1,31 @@
+[project]
+name = "percepta-optigeo-env"
+version = "0.1.0"
+description = "Isolated optigeo monocular depth runtime"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+  "torch==2.10.0+cu128",
+  "torchvision==0.25.0+cu128",
+  "pydantic>=2",
+  "numpy>=1.26,<2.4",
+  "pillow>=10",
+  "pyyaml>=6",
+  "huggingface-hub>=0.34",
+  "scipy>=1.8",
+  "moderngl",
+  "trimesh",
+  "omegaconf",
+  "opencv-python-headless>=4.9",
+]
+
+[tool.uv]
+environments = ["sys_platform == 'linux' and platform_machine == 'x86_64'"]
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu128" }
+torchvision = { index = "pytorch-cu128" }

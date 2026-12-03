@@ -1,0 +1,24 @@
+{
+  "model": "VGGT-Omega 1B-512",
+  "sources": [
+    {
+      "directory": "vggt-omega",
+      "url": "https://github.com/facebookresearch/vggt-omega",
+      "revision": "48b23c8ce72c9a8fcf987f0d7f43d8e4870759f6",
+      "license": "FAIR Noncommercial Research License",
+      "submodules": []
+    }
+  ],
+  "assets": [
+    {
+      "repo_id": "facebook/VGGT-Omega",
+      "revision": "1041e80fc0e911235d3426b0a3d9a81075111a53",
+      "filename": "vggt_omega_1b_512.pt",
+      "size": 4576706117,
+      "sha256": "c02da418b18bb01d0392598d3f6147366bcde1bb70fd08a5e3bf7925b0667934",
+      "license": "FAIR Noncommercial Research License",
+      "path": "vggt-omega/vggt_omega_1b_512.pt",
+      "url": "https://modelscope.cn/models/facebook/VGGT-Omega/resolve/f4fe2040e400351980060e5391e12f00a6c037b2/vggt_omega_1b_512.pt"
+    }
+  ]
+}

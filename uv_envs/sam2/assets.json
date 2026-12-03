@@ -1,0 +1,24 @@
+{
+  "model": "sam2",
+  "license": "Apache-2.0",
+  "sources": [
+    {
+      "directory": "SAM2",
+      "url": "https://github.com/facebookresearch/sam2.git",
+      "revision": "2b90b9f5ceec907a1c18123530e92e794ad901a4",
+      "submodules": []
+    }
+  ],
+  "assets": [
+    {
+      "path": "sam2/sam2.1_hiera_small.pt",
+      "url": "https://dl.fbaipublicfiles.com/segment_anything_2/092824/sam2.1_hiera_small.pt",
+      "sha256": "6d1aa6f30de5c92224f8172114de081d104bbd23dd9dc5c58996f0cad5dc4d38"
+    },
+    {
+      "path": "sam2/sam2.1_hiera_s.yaml",
+      "url": "https://raw.githubusercontent.com/facebookresearch/sam2/2b90b9f5ceec907a1c18123530e92e794ad901a4/sam2/configs/sam2.1/sam2.1_hiera_s.yaml",
+      "sha256": "0f36b91e86e58d06c87e42997166212468b88b98b60e4d816d5e4d4d088b6f55"
+    }
+  ]
+}

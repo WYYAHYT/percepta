@@ -1,0 +1,30 @@
+{
+  "model": "MapAnything Apache",
+  "license": "Apache-2.0",
+  "sources": [
+    {
+      "url": "https://github.com/facebookresearch/map-anything",
+      "revision": "3d10cf7a3016fc0f9bb13a071ee66c47b10be0d9",
+      "directory": "map-anything"
+    },
+    {
+      "url": "https://github.com/facebookresearch/dinov2",
+      "revision": "7764ea0f912e53c92e82eb78a2a1631e92725fc8",
+      "directory": "dinov2"
+    }
+  ],
+  "weights": {
+    "repo_id": "facebook/map-anything-apache",
+    "revision": "00f9c245bbcb60522d1ed7f9e9d88462c6e3f38a",
+    "files": [
+      {
+        "filename": "model.safetensors",
+        "sha256": "fa06c0fdccefc5048e072c85935d5789b1e36b307f3859033c17f9dcb9fd5201"
+      },
+      {
+        "filename": "config.json",
+        "sha256": "65701d09d99ed37a21d295f0d138978b3d584ab3bccdbcb4a2853da212b676c5"
+      }
+    ]
+  }
+}

@@ -55,6 +55,13 @@ from .base import BaseTool, ToolUnavailable, make_percept
 TOOL_NAME = "stereo_3d"
 TOOL_VERSION = "0.1.0"
 
+_STEREO_MODELS = {
+    "foundation_stereo": ("FoundationStereo", "foundation-stereo"),
+    "ffs": ("Fast-FoundationStereo", "fast-foundation-stereo"),
+    "lite_any_stereo": ("Lite Any Stereo V2 Small", "lite-any-stereo"),
+    "waft_stereo": ("WAFT-Stereo SynLarge Small", "waft-stereo"),
+}
+
 #: Failure codes, named so a caller can branch on them instead of parsing message strings --
 #: the plan (section 4.5) asks for exactly this.
 ERR_NEEDS_TWO_VIEWS = "stereo_needs_two_calibrated_views"
@@ -409,7 +416,7 @@ class Stereo3DTool(BaseTool):
     * ``stereo_left`` / ``stereo_right`` -- optional ordered camera names. Supply both, naming
       exactly the two supplied images/calibrations. Absent, use sorted camera names; the signed
       baseline must still be positive. Extra views, reversed or vertical pairs are rejected.
-    * ``stereo_backend`` -- ``"sgbm"`` (default), deployed ``"foundation_stereo"``, or ``"ffs"``.
+    * ``stereo_backend`` -- ``"sgbm"`` (default) or a deployed neural backend.
     * ``stereo_num_disparities`` -- search range, multiple of 16. It must cover ``f*B/Z`` for the
       nearest distance of interest: about 400 px at 0.6 m on RoboDojo's rig.
     * ``stereo_block_size`` -- positive integer matcher window; forced odd and must fit the images.
@@ -452,9 +459,9 @@ class Stereo3DTool(BaseTool):
 
         super().load(config or {})
         backend = str(self.config.get("stereo_backend", "sgbm")).lower()
-        if backend not in {"foundation_stereo", "ffs"}:
+        if backend not in _STEREO_MODELS:
             return
-        model_name = "FoundationStereo" if backend == "foundation_stereo" else "Fast-FoundationStereo"
+        model_name, runtime = _STEREO_MODELS[backend]
         try:
             weights = resolve_weights(
                 self.config.get("checkpoint"), config=self.config,
@@ -463,31 +470,50 @@ class Stereo3DTool(BaseTool):
             )
             if weights.path is None:
                 raise WeightError(f"{model_name} requires a local checkpoint")
-            model_config = resolve_weights(
-                self.config.get("model_config", str(weights.path.with_name("cfg.yaml"))),
-                expected_sha256=self.config.get("model_config_sha256"),
-                verify=self.config.get("verify_weights", "if-declared"),
-                what=f"{model_name} model config",
-            )
-            if model_config.path is None:
-                raise WeightError(f"{model_name} requires a local model config")
+            config_path = None
+            self._config_sha256 = None
+            if backend != "lite_any_stereo":
+                model_config = resolve_weights(
+                    self.config.get("model_config", str(weights.path.with_name("cfg.yaml"))),
+                    expected_sha256=self.config.get("model_config_sha256"),
+                    verify=self.config.get("verify_weights", "if-declared"),
+                    what=f"{model_name} model config",
+                )
+                if model_config.path is None:
+                    raise WeightError(f"{model_name} requires a local model config")
+                config_path = str(model_config.path)
+                self._config_sha256 = model_config.observed_sha256
             self._model_sha256 = weights.observed_sha256
-            self._config_sha256 = model_config.observed_sha256
             factory = {}
             if backend == "ffs":
                 factory = {
                     "backend_factory": "percepta.backends.fast_foundation_stereo_worker:FastFoundationStereoAdapter",
                     "backend_args": {
                         "source_dir": self.config.get("source_dir"), "checkpoint": str(weights.path),
-                        "model_config": str(model_config.path), "valid_iters": self.config.get("valid_iters", 8),
+                        "model_config": config_path, "valid_iters": self.config.get("valid_iters", 8),
                         "max_disp": self.config.get("max_disp", 416),
                     },
                 }
-            runtime = "foundation-stereo" if backend == "foundation_stereo" else "fast-foundation-stereo"
+            elif backend == "lite_any_stereo":
+                factory = {
+                    "backend_factory": "percepta.backends.lite_any_stereo_adapter:LiteAnyStereoAdapter",
+                    "backend_args": {
+                        "source_dir": self.config.get("source_dir"), "checkpoint": str(weights.path),
+                        "max_disp": self.config.get("max_disp", 192),
+                    },
+                }
+            elif backend == "waft_stereo":
+                factory = {
+                    "backend_factory": "percepta.backends.waft_stereo_adapter:WAFTStereoAdapter",
+                    "backend_args": {
+                        "source_dir": self.config.get("source_dir"), "checkpoint": str(weights.path),
+                        "model_config": config_path,
+                    },
+                }
             self._backend = FoundationStereoBackend(
                 python=self.config.get("python", f"uv_envs/{runtime}/.venv/bin/python"),
                 source_dir=self.config.get("source_dir"),
-                checkpoint=str(weights.path), model_config=str(model_config.path),
+                checkpoint=str(weights.path), model_config=config_path,
                 hf_cache=self.config.get("hf_cache"),
                 valid_iters=self.config.get("valid_iters", 32),
                 cuda_visible_devices=self.config.get("cuda_visible_devices"),
@@ -544,9 +570,7 @@ class Stereo3DTool(BaseTool):
         backend = str(context.get("stereo_backend", "sgbm")).lower()
         if backend == "foundation_stereo" and self._backend is None:
             raise ToolUnavailable("FoundationStereo is not loaded in this deployment")
-        if backend not in {"sgbm", "foundation_stereo", "ffs"} or (
-            backend in {"foundation_stereo", "ffs"} and backend != self._deployed_backend
-        ):
+        if backend != "sgbm" and backend != self._deployed_backend:
             self._log(
                 ctx,
                 f"{ERR_BACKEND_NOT_CONFIGURED}: backend {backend!r} is not wired yet; "
@@ -611,7 +635,7 @@ class Stereo3DTool(BaseTool):
 
         focal = info["focal_rect_px"]
         baseline = info["baseline_m"]
-        if backend in {"foundation_stereo", "ffs"}:
+        if backend in _STEREO_MODELS:
             try:
                 disparity = self._backend.infer_pair(rect_l, rect_r)
             except (BackendUnavailable, BackendRequestError) as exc:
@@ -729,8 +753,8 @@ class Stereo3DTool(BaseTool):
             camera=left_name,
             images={left_name: image_l, right_name: image_r},
             calibration_id=getattr(cal_l, "id", None),
-            model={"foundation_stereo": "FoundationStereo", "ffs": "Fast-FoundationStereo"}.get(backend),
-            model_sha256=self._model_sha256 if backend in {"foundation_stereo", "ffs"} else None,
+            model=_STEREO_MODELS[backend][0] if backend in _STEREO_MODELS else None,
+            model_sha256=self._model_sha256 if backend in _STEREO_MODELS else None,
         )
         return [
             make_percept(

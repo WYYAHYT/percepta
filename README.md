@@ -164,13 +164,19 @@ extra. Each other deployed model has its own `configs/local-*.yaml` and locked r
 |---|---|---|---|
 | `fake` | fake | — | colour threshold + connected components; makes CI meaningful |
 | `sam3` | segmenter | GPU + gated weights | text/box prompted open-vocabulary masks |
+| `sam3_1` | segmenter | GPU + local weights | SAM 3.1 Multiplex with text, box or point prompts on a single frame |
+| `yoloe_26`, `yolo26_seg`, `sam2`, `grounded_sam2`, `sam_v` | segmenter | independent runtime and local weights | text, point, box, or cross-view masks, depending on the tool |
+| `mono_depth` | depth | RGB, local weights, intrinsics for focal-dependent models | metric camera Z depth for mask fusion |
+| `wilddet3d` | detector | RGB, optional calibration and depth | prompted 2D boxes and associated 3D cuboids |
 | `multi_view_3d` | geometry | calibration (optional depth) | multi-view fusion → 3D centroid/bbox/yaw |
-| `stereo_3d` | geometry | exactly two calibrated RGB views; OpenCV | SGBM, FoundationStereo or Fast-FoundationStereo → visible-surface geometry |
-| `triview_3d` | geometry | exactly three calibrated RGB views | pairwise SGBM, MVSAnywhere HERO or DA3-BASE → visible-surface geometry |
+| `stereo_3d` | geometry | exactly two calibrated RGB views and OpenCV | SGBM, FoundationStereo, Fast-FoundationStereo, Lite Any Stereo V2, or WAFT-Stereo |
+| `triview_3d` | geometry | exactly three calibrated RGB views | pairwise SGBM, MVSAnywhere HERO, DA3-BASE, MapAnything Apache, or VGGT-Omega 1B-512 |
 
-SAM3 supports text and box prompts; the schema's point prompt is supported by `fake`, not
-the official SAM3 processor. The pairwise triview route also requires the `stereo` extra;
-the neural triview routes keep their model dependencies in their own runtimes.
+SAM3 accepts text and box prompts. SAM 2.1 accepts point and box prompts. SAM-V takes a
+positive point with `context.sam_v_prompt_camera` and associates its masks across input views.
+YOLOE and Grounded SAM 2 accept open-vocabulary text prompts. YOLO26-seg matches a text
+prompt to a class from its checkpoint. Find model setup, constraints, and verification in
+[the integration report](docs/model-integration-plan.md#public-models-deployment).
 SAM3 prepares each camera frame once per request and resets text/box state for each prompt;
 image features are shared only within that request. Equal prompts can share inference while
 still producing one independent result per input occurrence.

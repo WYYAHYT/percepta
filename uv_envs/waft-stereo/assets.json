@@ -1,0 +1,21 @@
+{
+  "model": "WAFT-Stereo SynLarge Small",
+  "license": "BSD-3-Clause",
+  "sources": [
+    {
+      "url": "https://github.com/princeton-vl/WAFT-Stereo",
+      "revision": "c534320860f4bbb2c0df896e3ccb95de49284aec",
+      "directory": "WAFT-Stereo"
+    }
+  ],
+  "weights": {
+    "repo_id": "MemorySlices/WAFT-Stereo",
+    "revision": "dfcf8ac0b65966aaaec86abb682030ae6ed66a8e",
+    "files": [
+      {
+        "filename": "SynLarge/DAv2S-4.pth",
+        "sha256": "340d6bff17adff7d4b488b394250464abd9c9dcdee4682f7014f247011b5cef9"
+      }
+    ]
+  }
+}

@@ -1,0 +1,39 @@
+# MapAnything Apache. Run from the repository root.
+server:
+  host: 127.0.0.1
+  port: 8797
+  max_queue: 2
+  request_timeout_ms: 600000
+device:
+  cuda_visible_devices: ""
+pipeline:
+  default: [triview_3d]
+tools:
+  triview_3d:
+    enabled: true
+    triview_method: mvs
+    triview_backend: map-anything
+    model_config: checkpoints/map-anything/config.json
+    model_config_sha256: "65701d09d99ed37a21d295f0d138978b3d584ab3bccdbcb4a2853da212b676c5"
+    encoder_source_dir: models/dinov2
+    process_res: 518
+    backend: subprocess
+    python: uv_envs/map-anything/.venv/bin/python
+    source_dir: models/map-anything
+    checkpoint: checkpoints/map-anything/model.safetensors
+    checkpoint_sha256: "fa06c0fdccefc5048e072c85935d5789b1e36b307f3859033c17f9dcb9fd5201"
+    verify_weights: always
+    startup_timeout_s: 300
+    timeout_s: 300
+  stereo_3d:
+    enabled: false
+  fake:
+    enabled: false
+  sam3:
+    enabled: false
+  multi_view_3d:
+    enabled: false
+cache:
+  enabled: false
+warmup:
+  enabled: false

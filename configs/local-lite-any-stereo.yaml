@@ -1,0 +1,35 @@
+# Lite Any Stereo V2 Small. Run from the repository root.
+server:
+  host: 127.0.0.1
+  port: 8795
+  max_queue: 2
+  request_timeout_ms: 600000
+device:
+  cuda_visible_devices: ""
+pipeline:
+  default: [stereo_3d]
+tools:
+  stereo_3d:
+    enabled: true
+    stereo_backend: lite_any_stereo
+    max_disp: 192
+    backend: subprocess
+    python: uv_envs/lite-any-stereo/.venv/bin/python
+    source_dir: models/LiteAnyStereo
+    checkpoint: checkpoints/lite-any-stereo/LAS2_S.pth
+    checkpoint_sha256: "dda5ad5495710466f7e5c5a2dff395223893ef68a17d57d88e7ea7dfbb9d08e1"
+    verify_weights: always
+    startup_timeout_s: 300
+    timeout_s: 300
+  triview_3d:
+    enabled: false
+  fake:
+    enabled: false
+  sam3:
+    enabled: false
+  multi_view_3d:
+    enabled: false
+cache:
+  enabled: false
+warmup:
+  enabled: false

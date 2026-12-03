@@ -1,0 +1,22 @@
+[project]
+name = "percepta-yolo26-seg-env"
+version = "0.1.0"
+description = "Isolated inference runtime for yolo26-seg"
+requires-python = ">=3.10,<3.11"
+dependencies = [
+  "numpy",
+  "pillow",
+  "pydantic>=2",
+  "torch==2.10.0+cu128",
+  "torchvision==0.25.0+cu128",
+  "ultralytics==8.4.225",
+]
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu128" }
+torchvision = { index = "pytorch-cu128" }

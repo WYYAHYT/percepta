@@ -81,7 +81,10 @@ class MultiView3DTool(BaseTool):
         for key in _CONTEXT_KEYS:
             if key in self.config and key not in context:
                 context[key] = self.config[key]
-        fused = fuse(upstream, ctx.calibration, context, ctx.options)
+        fused = fuse(
+            upstream, ctx.calibration, context, ctx.options,
+            estimated_depth=ctx.extras.get("depth_by_camera"),
+        )
         if fused is None:
             self._log(ctx, "multi_view_3d found no usable geometry", level="debug")
             return []

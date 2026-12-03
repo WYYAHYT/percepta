@@ -1,0 +1,18 @@
+# MoGe-3 ViT-L deployment. See uv_envs/moge3/assets.json.
+pipeline:
+  default: [mono_depth]
+tools:
+  mono_depth:
+    enabled: true
+    backend: subprocess
+    model: moge3
+    python: uv_envs/moge3/.venv/bin/python
+    checkpoint: checkpoints/moge3/model.pt
+    checkpoint_sha256: "9b41b7b9f65ad80aab7ad686f5e9cc0d1fd33f1964022618dfbcd52fc1fb7925"
+    verify_weights: always
+    source_dir: models/MoGe
+    support_source_dirs: [models/utils3d-moge, models/FlexGEMM]
+    startup_timeout_s: 180
+    timeout_s: 120
+warmup:
+  enabled: false

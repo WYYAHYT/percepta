@@ -1,0 +1,24 @@
+{
+  "model": "SAM 3.1 Object Multiplex",
+  "sources": [
+    {
+      "directory": "sam3-1",
+      "url": "https://github.com/facebookresearch/sam3",
+      "revision": "9f22cb976fb6e38dad5bb34940fad852dd897d0e",
+      "license": "SAM License",
+      "submodules": []
+    }
+  ],
+  "assets": [
+    {
+      "repo_id": "facebook/sam3.1",
+      "revision": "daa63191845a41281374e725f4c9e51c7a824460",
+      "filename": "sam3.1_multiplex.pt",
+      "sha256": "0567debeec80ba4ac6369540c6c248025283cb3ff2b92827509e57e2b3541cb6",
+      "size": 3502755717,
+      "path": "sam3-1/sam3.1_multiplex.pt",
+      "license": "SAM License",
+      "url": "https://modelscope.cn/models/facebook/sam3.1/resolve/616acbee0b9ed4177f1f389e3c13594a0a1f6398/sam3.1_multiplex.pt"
+    }
+  ]
+}

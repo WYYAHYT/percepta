@@ -1,0 +1,56 @@
+{
+  "model": "WildDet3D Stage 3",
+  "sources": [
+    {
+      "directory": "WildDet3D",
+      "url": "https://github.com/allenai/WildDet3D",
+      "revision": "1b8aa52b6ff3f00d0ebfa07175efc0c0c440964a",
+      "license": "SAM License",
+      "submodules": []
+    },
+    {
+      "directory": "WildDet3D/third_party/sam3",
+      "url": "https://github.com/weikaih04/sam3_for_wilddet3d",
+      "revision": "159490bb13108749dd5ceff68f42cd1792e60641",
+      "license": "SAM License",
+      "archive_url": "https://codeload.github.com/weikaih04/sam3_for_wilddet3d/tar.gz/159490bb13108749dd5ceff68f42cd1792e60641",
+      "archive_sha256": "547f82b726968ee4c4f098f4e62da0a6b8ca0ec3a3eb7c884260fc1961ad40fb"
+    },
+    {
+      "directory": "WildDet3D/third_party/lingbot_depth",
+      "url": "https://github.com/Robbyant/lingbot-depth",
+      "revision": "ff29de5bf433d1b1519cd851da00bc652668964a",
+      "license": "Apache-2.0",
+      "archive_url": "https://codeload.github.com/Robbyant/lingbot-depth/tar.gz/ff29de5bf433d1b1519cd851da00bc652668964a",
+      "archive_sha256": "1a581fec1929ac8396794c6314362d36e2533fa7caa6de8e8a20bc3affc45c2c"
+    },
+    {
+      "directory": "utils3d-optigeo",
+      "url": "https://github.com/EasternJournalist/utils3d",
+      "revision": "c5daf6f6c244d251f252102d09e9b7bcef791a38",
+      "license": "MIT",
+      "submodules": []
+    }
+  ],
+  "assets": [
+    {
+      "repo_id": "allenai/WildDet3D",
+      "revision": "161edb26239f58d8973045517d9c8b179c515f73",
+      "filename": "wilddet3d_alldata_all_prompt_v1.0.pt",
+      "sha256": "f8b6a9e548f733ba62625a0d2adc4b0f4fdb6007ee11d9927f9c1027010fee57",
+      "license": "SAM License",
+      "path": "wilddet3d/wilddet3d_alldata_all_prompt_v1.0.pt",
+      "url": "https://huggingface.co/allenai/WildDet3D/resolve/161edb26239f58d8973045517d9c8b179c515f73/wilddet3d_alldata_all_prompt_v1.0.pt"
+    },
+    {
+      "repo_id": "robbyant/lingbot-depth-postrain-dc-vitl14",
+      "revision": "d1b06f7538d4b56387412799c528542c795df169",
+      "filename": "model.pt",
+      "sha256": "3a4512e05445857d1404fc00227285bd8fa4abdd97250dc65f9636aa9cc71325",
+      "license": "Apache-2.0",
+      "purpose": "Read the LingBot-Depth architecture config before loading the full WildDet3D checkpoint",
+      "path": "wilddet3d/lingbot-depth-model.pt",
+      "url": "https://huggingface.co/robbyant/lingbot-depth-postrain-dc-vitl14/resolve/d1b06f7538d4b56387412799c528542c795df169/model.pt"
+    }
+  ]
+}

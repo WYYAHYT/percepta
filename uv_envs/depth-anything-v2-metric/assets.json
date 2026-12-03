@@ -1,0 +1,21 @@
+{
+  "model": "Depth Anything V2 Metric Hypersim Small",
+  "license": "Apache-2.0",
+  "sources": [
+    {
+      "url": "https://github.com/DepthAnything/Depth-Anything-V2.git",
+      "revision": "a561b849ebae10a6f5ef49e26c83cbbcd36c71bf",
+      "directory": "models/Depth-Anything-V2",
+      "include": [
+        "/metric_depth/"
+      ]
+    }
+  ],
+  "files": [
+    {
+      "url": "https://huggingface.co/depth-anything/Depth-Anything-V2-Metric-Hypersim-Small/resolve/3bc65d4e14a6786a61acec16453c50e12bf5f338/depth_anything_v2_metric_hypersim_vits.pth",
+      "path": "checkpoints/depth-anything-v2-metric/depth_anything_v2_metric_hypersim_vits.pth",
+      "sha256": "b782898d8a3e8be1f639de33837ed85e9b4b73e40f8f5e5cd99067588d722545"
+    }
+  ]
+}

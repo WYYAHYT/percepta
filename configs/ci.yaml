@@ -23,6 +23,22 @@ tools:
     prism_iou_threshold: 0.5
   sam3:
     enabled: false
+  mono_depth:
+    enabled: false
+  yoloe_26:
+    enabled: false
+  yolo26_seg:
+    enabled: false
+  sam2:
+    enabled: false
+  grounded_sam2:
+    enabled: false
+  sam_v:
+    enabled: false
+  sam3_1:
+    enabled: false
+  wilddet3d:
+    enabled: false
 cache:
   enabled: true
   max_entries: 256

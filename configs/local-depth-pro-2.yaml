@@ -1,0 +1,17 @@
+# Depth Pro 2 Small deployment. See uv_envs/depth-pro-2/assets.json.
+pipeline:
+  default: [mono_depth]
+tools:
+  mono_depth:
+    enabled: true
+    backend: subprocess
+    model: depth-pro-2
+    python: uv_envs/depth-pro-2/.venv/bin/python
+    checkpoint: checkpoints/depth-pro-2/depthpro2-s-bgcc6f8bg3.pt
+    checkpoint_sha256: "23ce46c7b39678e2e9d6983fbcfa2366e0f691ffedc300f6cb3efa082f2fc590"
+    verify_weights: always
+    source_dir: models/ml-depth-pro-2
+    startup_timeout_s: 180
+    timeout_s: 120
+warmup:
+  enabled: false

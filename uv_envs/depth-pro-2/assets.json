@@ -1,0 +1,21 @@
+{
+  "model": "Depth Pro 2 Small",
+  "license": "Apple Depth Pro 2 non-commercial research",
+  "sources": [
+    {
+      "url": "https://github.com/apple-aiml-research/ml-depth-pro-2.git",
+      "revision": "aa389cbb0b74341664ed663a0966c859905cd6c0",
+      "directory": "models/ml-depth-pro-2",
+      "include": [
+        "/src/"
+      ]
+    }
+  ],
+  "files": [
+    {
+      "url": "https://ml-site.cdn-apple.com/models/depth-pro-2/depthpro2-s-bgcc6f8bg3.pt",
+      "path": "checkpoints/depth-pro-2/depthpro2-s-bgcc6f8bg3.pt",
+      "sha256": "23ce46c7b39678e2e9d6983fbcfa2366e0f691ffedc300f6cb3efa082f2fc590"
+    }
+  ]
+}

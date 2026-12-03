@@ -1,4 +1,4 @@
-# percepta — 功能规格与开发说明书（v0.3.0-doc.7，2026-11-12）
+# percepta — 功能规格与开发说明书（v0.3.0-doc.8，2026-12-02）
 
 > 本文档是给**实现者（人或 Agent）**看的规格书，不是用户手册。目标是把"一套可插拔的机器人感知层"定义到**接口无歧义、验收可自动判定**的程度。实现时不要自行发明字段、端点或语义；确需变更，先改本文档并升版本。
 
@@ -318,16 +318,24 @@ class PerceptionTool(abc.ABC):
 |---|---|---|
 | `fake` | fake | 纯 numpy 合成：按"颜色阈值 + 连通域"输出 mask/box，用于 CI；无外部依赖 |
 | `sam3` | segmenter | 官方 `sam3` 包；支持 text / box；输出 mask/box/score；加载一次、模型 sha256 入 provenance |
+| `sam3_1` | segmenter | 官方 Multiplex，支持单帧文本、框、点提示，使用经 SHA-256 校验的本地权重 |
+| `yoloe_26` / `grounded_sam2` | segmenter | 开放词汇文本提示，输出实例 mask |
+| `yolo26_seg` | segmenter | 文本匹配权重的固定类名，输出实例 mask |
+| `sam2` / `sam_v` | segmenter | SAM 2.1 接受点与框。SAM-V 用 `context.sam_v_prompt_camera` 指定正点所在视图，关联各视图的同一实例 |
+| `mono_depth` | depth | 可配置单目模型。每相机原图网格输出 float32 米制相机 Z，可供融合阶段使用（D48） |
+| `wilddet3d` | detector | RGB，可选标定与深度。按文本、正点或正框返回二维检测，三维框放入 `extras.boxes3d`，按实例 ID 索引 |
 | `multi_view_3d` | geometry | 多视角 mask + 标定 → Geometry（见 §9） |
-| `stereo_3d` | geometry | 恰好两路标定 RGB；CPU SGBM、FoundationStereo 或 Fast-FoundationStereo；可选原左图 mask |
-| `triview_3d` | geometry | 恰好三路标定 RGB；多组 SGBM 融合，或原生 MVSAnywhere HERO / DA3-BASE |
+| `stereo_3d` | geometry | 恰好两路标定 RGB，可选原左图 mask。后端包括 SGBM、FoundationStereo、Fast-FoundationStereo、Lite Any Stereo V2 和 WAFT-Stereo |
+| `triview_3d` | geometry | 恰好三路标定 RGB。后端包括多组 SGBM 融合、MVSAnywhere HERO、DA3-BASE、MapAnything Apache 和 VGGT-Omega 1B-512 |
 
 双目只支持当前实现允许的水平左右顺序；反向/竖直对显式拒绝。神经三目要求同尺寸三图和不同相机中心，
 DA3 还要求中心非共线。FFS 官方剪枝权重的 `max_disp` 上限为 416 像素。参数与运行命令见部署文档。
 这些神经几何工具描述场景可见表面，文本提示不会分割目标；没有自动 SAM3 mask 接线、对象补全或自动模型回退。
 
-未来可选：`yoloe`/`omdet`（detector）、独立单目深度工具、`vlm_grounding`。
-DA3 已作为三目后端部署，不表示独立单目工具也已实现；`adaptive_3d` 仍为设计。
+单目深度按相机在请求的 `ToolContext.extras["depth_by_camera"]` 中传给融合阶段。
+相机已提供 `Calibration.depth` 时优先使用该值。选择 `context.return_depth=true` 可把
+推理得到的 `DepthRef` 放入深度结果的 `extras.depth`。融合结果记录参与计算的深度模型来源（D48）。
+下一批候选包括 `omdet`、`vlm_grounding` 与设计中的 `adaptive_3d`。
 
 ---
 
@@ -671,6 +679,7 @@ percepta/
 | v0.3.0-doc.5 | 2026-11-12 | D45 修复3项辅助API边界：融合按标定限制mask解码、PlaneGrid整数索引及极端长宽比预算；增加反例与修改记录，包和schema不升级 |
 | v0.3.0-doc.6 | 2026-11-12 | D46 仅修复复核确认的A05／A07：SDK网络异常与readiness截断、HTTP模型错误响应读取；记录旧行为和回归，保留既有恢复语义及包／schema／协议版本 |
 | v0.3.0-doc.7 | 2026-11-12 | D47 拒绝缓存含unavailable／timeout的完整提示相机组，补模型恢复／混合相机／正常命中回归及修复后扫描记录；包、schema和协议不变 |
+| v0.3.0-doc.8 | 2026-12-02 | D48 接入可选分割与深度模型，补单目推理深度到融合的数据流 |
 
 ---
 

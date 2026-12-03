@@ -1,0 +1,20 @@
+server:
+  request_timeout_ms: 240000
+warmup:
+  enabled: false
+pipeline:
+  default: [sam2]
+tools:
+  sam2:
+    enabled: true
+    backend: subprocess
+    python: uv_envs/sam2/.venv/bin/python
+    timeout_s: 180
+    device: cuda
+    verify_weights: always
+    checkpoint: checkpoints/sam2/sam2.1_hiera_small.pt
+    checkpoint_sha256: "6d1aa6f30de5c92224f8172114de081d104bbd23dd9dc5c58996f0cad5dc4d38"
+    model_config: checkpoints/sam2/sam2.1_hiera_s.yaml
+    model_config_sha256: "0f36b91e86e58d06c87e42997166212468b88b98b60e4d816d5e4d4d088b6f55"
+    adapter_options:
+      source_dir: models/SAM2

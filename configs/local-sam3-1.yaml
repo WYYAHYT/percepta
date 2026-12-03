@@ -1,0 +1,21 @@
+# SAM 3.1 Object Multiplex, used with one independent frame per prompt.
+server:
+  host: 127.0.0.1
+  port: 8798
+  request_timeout_ms: 240000
+pipeline:
+  default: [sam3_1]
+tools:
+  sam3_1:
+    enabled: true
+    backend: subprocess
+    python: uv_envs/sam3-1/.venv/bin/python
+    checkpoint: checkpoints/sam3-1/sam3.1_multiplex.pt
+    checkpoint_sha256: "0567debeec80ba4ac6369540c6c248025283cb3ff2b92827509e57e2b3541cb6"
+    verify_weights: always
+    device: cuda
+    timeout_s: 180
+    adapter_options:
+      source_dir: models/sam3-1
+warmup:
+  enabled: false

@@ -1,0 +1,16 @@
+# YOLO26n-depth deployment. See uv_envs/yolo26-depth/assets.json.
+pipeline:
+  default: [mono_depth]
+tools:
+  mono_depth:
+    enabled: true
+    backend: subprocess
+    model: yolo26-depth
+    python: uv_envs/yolo26-depth/.venv/bin/python
+    checkpoint: checkpoints/yolo26-depth/yolo26n-depth.pt
+    checkpoint_sha256: "befed1b8561d8b2eaa66274b070cdfc9c44853bda6d6d62a04759f9383af74e9"
+    verify_weights: always
+    startup_timeout_s: 180
+    timeout_s: 120
+warmup:
+  enabled: false

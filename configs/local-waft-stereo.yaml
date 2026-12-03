@@ -1,0 +1,36 @@
+# WAFT-Stereo SynLarge Small. Run from the repository root.
+server:
+  host: 127.0.0.1
+  port: 8796
+  max_queue: 2
+  request_timeout_ms: 600000
+device:
+  cuda_visible_devices: ""
+pipeline:
+  default: [stereo_3d]
+tools:
+  stereo_3d:
+    enabled: true
+    stereo_backend: waft_stereo
+    model_config: models/WAFT-Stereo/configs/SynLarge/DAv2S-4.yaml
+    model_config_sha256: "a00b848bd1bdf7126fb4896186ce3e68005ff27c73f662839d54e29f8c433b11"
+    backend: subprocess
+    python: uv_envs/waft-stereo/.venv/bin/python
+    source_dir: models/WAFT-Stereo
+    checkpoint: checkpoints/waft-stereo/SynLarge/DAv2S-4.pth
+    checkpoint_sha256: "340d6bff17adff7d4b488b394250464abd9c9dcdee4682f7014f247011b5cef9"
+    verify_weights: always
+    startup_timeout_s: 300
+    timeout_s: 300
+  triview_3d:
+    enabled: false
+  fake:
+    enabled: false
+  sam3:
+    enabled: false
+  multi_view_3d:
+    enabled: false
+cache:
+  enabled: false
+warmup:
+  enabled: false

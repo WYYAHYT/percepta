@@ -1,0 +1,19 @@
+# DA3Metric-Large deployment. See uv_envs/da3metric/assets.json.
+pipeline:
+  default: [mono_depth]
+tools:
+  mono_depth:
+    enabled: true
+    backend: subprocess
+    model: da3metric
+    python: uv_envs/da3metric/.venv/bin/python
+    checkpoint: checkpoints/da3metric/model.safetensors
+    checkpoint_sha256: "bbea5b0b3ee389849cffa7ddae89de064a90abd2b055fc5aa99aac68db324776"
+    verify_weights: always
+    source_dir: models/Depth-Anything-3
+    model_config: checkpoints/da3metric/config.json
+    model_config_sha256: "a336f3e76fe375aaae17a9aed9130c9f2aa061535d317ec57dcb2f1f02e1dd53"
+    startup_timeout_s: 180
+    timeout_s: 120
+warmup:
+  enabled: false

@@ -1,0 +1,16 @@
+server:
+  request_timeout_ms: 240000
+warmup:
+  enabled: false
+pipeline:
+  default: [yolo26_seg]
+tools:
+  yolo26_seg:
+    enabled: true
+    backend: subprocess
+    python: uv_envs/yolo26-seg/.venv/bin/python
+    timeout_s: 180
+    device: cuda
+    verify_weights: always
+    checkpoint: checkpoints/yolo26-seg/yolo26n-seg.pt
+    checkpoint_sha256: "361fbfabab285c3237700b6bb91d7ecfa602cd945fffda8dbe1242829b71e73f"

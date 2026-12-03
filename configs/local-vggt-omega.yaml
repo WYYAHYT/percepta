@@ -1,0 +1,33 @@
+# VGGT-Omega 1B-512. Run from the repository root.
+server:
+  host: 127.0.0.1
+  port: 8800
+  max_queue: 2
+  request_timeout_ms: 600000
+pipeline:
+  default: [triview_3d]
+tools:
+  triview_3d:
+    enabled: true
+    triview_method: mvs
+    triview_backend: vggt-omega
+    backend: subprocess
+    python: uv_envs/vggt-omega/.venv/bin/python
+    source_dir: models/vggt-omega
+    checkpoint: checkpoints/vggt-omega/vggt_omega_1b_512.pt
+    checkpoint_sha256: "c02da418b18bb01d0392598d3f6147366bcde1bb70fd08a5e3bf7925b0667934"
+    verify_weights: always
+    startup_timeout_s: 300
+    timeout_s: 300
+  stereo_3d:
+    enabled: false
+  fake:
+    enabled: false
+  sam3:
+    enabled: false
+  multi_view_3d:
+    enabled: false
+cache:
+  enabled: false
+warmup:
+  enabled: false

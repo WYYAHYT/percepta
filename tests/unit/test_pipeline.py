@@ -25,10 +25,12 @@ import numpy as np
 import pytest
 
 from percepta.config import AppConfig
-from percepta.masks import encode_image
+from percepta.masks import encode_depth, encode_image
 from percepta.pipeline import PipelineRequestError, PipelineRunner
 from percepta.registry import ToolRegistry
 from percepta.schema import (
+    Calibration,
+    DepthRef,
     Geometry,
     PerceiveOptions,
     PerceiveRequest,
@@ -50,6 +52,57 @@ from tests import synth
 CAM = "cam_head"
 TEXT = Prompt(type="text", text="red block")
 BOX = Prompt(type="box", box=[0.5, 0.5, 0.25, 0.25])
+
+
+@pytest.mark.parametrize("explicit_geometry", [False, True])
+def test_estimated_depth_feeds_fusion_and_preserves_supplied_depth(explicit_geometry):
+    class DepthTool(BaseTool):
+        name = "synthetic_depth"
+        kind = "depth"
+
+        def capabilities(self):
+            return ToolCapabilities(kind="depth", depth=True)
+
+        def perceive(self, ctx, prompts):
+            # Derive depth from the focal length so a stale cache hit is observable.
+            calibration = ctx.calibration[CAM]
+            shape = ctx.images[CAM].shape[:2]
+            depth = np.full(shape, calibration.K[0][0] / 50, dtype=np.float32)
+            provenance = self._provenance(ctx, time.perf_counter(), camera=CAM, model="test")
+            ctx.extras["depth_by_camera"] = {
+                CAM: (DepthRef(data=encode_depth(depth), shape=shape), provenance),
+            }
+            return [make_percept(
+                percept_id=ctx.request_id, status="ok", camera=CAM, provenance=provenance,
+            )]
+
+    registry = ToolRegistry()
+    registry.register(DepthTool.name, DepthTool)
+    tools = [DepthTool.name, "fake"]
+    if explicit_geometry:
+        tools.append("multi_view_3d")
+    image = synth.red_square_scene(height=64, width=64, center=(32, 32), size=20)
+    shape = image.shape[:2]
+    supplied = DepthRef(data=encode_depth(np.full(shape, 4, dtype=np.float32)), shape=shape)
+    with PipelineRunner(registry, AppConfig()) as runner:
+        for focal, depth, expected in [(50, None, 1), (100, None, 2), (100, supplied, 4)]:
+            calibration = Calibration(
+                camera=CAM, width=64, height=64, K=synth.intrinsics(64, 64, f=focal),
+                T_world_cam=np.eye(4).tolist(), depth=depth,
+            )
+            result = runner.perceive(PerceiveRequest(
+                images={CAM: encode_image(image)}, prompts=[TEXT],
+                calibration={CAM: calibration}, options=PerceiveOptions(tools=tools),
+            ))
+            assert result.fused is not None and result.fused.geometry is not None
+            assert result.fused.geometry.centroid[2] == pytest.approx(expected)
+            if depth is None:
+                assert result.fused.extras["depth_provenance"][CAM]["model"] == "test"
+                assert "estimated_depth_uncertainty_uncalibrated" in result.warnings
+            else:
+                assert "depth_provenance" not in result.fused.extras
+                assert "estimated_depth_uncertainty_uncalibrated" not in result.warnings
+            assert calibration.depth == depth
 
 
 # ---------------------------------------------------------------------------
@@ -537,7 +590,9 @@ def test_fusion_is_wired_when_available(monkeypatch: pytest.MonkeyPatch) -> None
         ),
     )
     stub = types.ModuleType("percepta.fusion")
-    stub.fuse = lambda percepts, calibration, context, options=None: expected
+    stub.fuse = lambda percepts, calibration, context, options=None, *, estimated_depth=None: (
+        expected
+    )
     monkeypatch.setitem(sys.modules, "percepta.fusion", stub)
 
     runner = make_runner(config_for(["fake"]))

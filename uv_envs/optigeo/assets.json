@@ -1,0 +1,26 @@
+{
+  "model": "OptiGeo",
+  "license": "MIT",
+  "sources": [
+    {
+      "url": "https://github.com/mx-liu6/OptiGeo.git",
+      "revision": "55446ae0b85f63505374252866e4607d5548b3c6",
+      "directory": "models/OptiGeo",
+      "include": [
+        "/optigeo/"
+      ]
+    },
+    {
+      "url": "https://github.com/EasternJournalist/utils3d.git",
+      "revision": "c5daf6f6c244d251f252102d09e9b7bcef791a38",
+      "directory": "models/utils3d-optigeo"
+    }
+  ],
+  "files": [
+    {
+      "url": "https://huggingface.co/mxliu-hku/OptiGeo/resolve/56ae81a81c5183aa911fb4aa18b831f37bab2847/OptiGeo.pt",
+      "path": "checkpoints/optigeo/OptiGeo.pt",
+      "sha256": "d0941b669d41eea9ccc63b831232f3d70791980ea339d2bf3421e437bb3f9292"
+    }
+  ]
+}

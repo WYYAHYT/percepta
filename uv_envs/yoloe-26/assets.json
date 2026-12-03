@@ -1,0 +1,24 @@
+{
+  "model": "yoloe-26",
+  "license": "AGPL-3.0 or Enterprise, with separate MobileCLIP2 research terms",
+  "sources": [
+    {
+      "directory": "ultralytics-CLIP",
+      "url": "https://github.com/ultralytics/CLIP.git",
+      "revision": "7ffa84b3bfa40c42ecc1c77147a855e69cb2dd40",
+      "submodules": []
+    }
+  ],
+  "assets": [
+    {
+      "path": "yoloe-26/yoloe-26s-seg.pt",
+      "url": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yoloe-26s-seg.pt",
+      "sha256": "48f24206bc8680d60cbbfa296b0140da849669b9515058b72f5a945142df0654"
+    },
+    {
+      "path": "yoloe-26/mobileclip2_b.ts",
+      "url": "https://github.com/ultralytics/assets/releases/download/v8.4.0/mobileclip2_b.ts",
+      "sha256": "35d7f213e4d75f38514e4656ad3cb91158bd33e3805d8ac349f23b186f66982f"
+    }
+  ]
+}

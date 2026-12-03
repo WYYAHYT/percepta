@@ -459,6 +459,39 @@ def test_ffs_is_not_an_alias_for_foundation_stereo(
         constructor.assert_not_called()
 
 
+@pytest.mark.parametrize(
+    ("name", "adapter", "model", "with_config"),
+    [
+        ("lite_any_stereo", "LiteAnyStereoAdapter", "Lite Any Stereo V2 Small", False),
+        ("waft_stereo", "WAFTStereoAdapter", "WAFT-Stereo SynLarge Small", True),
+    ],
+)
+def test_public_stereo_backend_returns_metric_geometry(
+    tool, deployment, pair, stub_backend, name, adapter, model, with_config
+):
+    constructor, backend = stub_backend
+    deployment["stereo_backend"] = name
+    if not with_config:
+        deployment.pop("model_config")
+        deployment.pop("model_config_sha256")
+    tool.load(deployment)
+
+    assert constructor.call_args.kwargs["backend_factory"].endswith(f":{adapter}")
+    assert bool(constructor.call_args.kwargs["model_config"]) is with_config
+    result = tool.perceive(_context(pair), _scene_prompts())[0]
+    assert result.extras["backend"] == name
+    assert result.provenance.model == model
+    assert result.provenance.model_sha256 == deployment["checkpoint_sha256"]
+    assert result.geometry.centroid[2] == pytest.approx(2)
+    backend.infer_pair.assert_called_once()
+
+    foreign = "waft_stereo" if name == "lite_any_stereo" else "lite_any_stereo"
+    result = tool.perceive(_context(pair, stereo_backend=foreign), _scene_prompts())[0]
+    assert result.status == "unavailable"
+    assert result.extras["code"] == stereo.ERR_BACKEND_NOT_CONFIGURED
+    backend.infer_pair.assert_called_once()
+
+
 def test_sgbm_remains_an_explicit_alternative(
     tool, deployment, pair, stub_backend, no_sgbm
 ):

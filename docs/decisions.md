@@ -883,3 +883,18 @@ enabled. Current neural subprocess deployments retain their terminal failure and
 policy; this change does not make a failed worker recover automatically. Standard-config
 HTTP/protocol recovery and mixed-camera regressions, old source and post-fix review are
 recorded in [the modification log](documentation-changes.md).
+
+## D48 — Carry estimated depth within one pipeline request
+
+*Date:* 2026-12-02. An enabled mono depth tool publishes original-grid `DepthRef` and
+`Provenance` pairs in `ToolContext.extras["depth_by_camera"]`, indexed by camera.
+Explicit `Calibration.depth` takes precedence. Either the explicit `multi_view_3d` stage
+or the pipeline's optional fusion step consumes these pairs. Fusion records contributing
+model provenance and warns that estimated depth uncertainty is uncalibrated. A caller can
+request the depth payload in the standalone depth Percept with `context.return_depth`.
+
+The existing prompt cache skips depth stages because their intermediate data must be
+published for each request. SAM-V also opts out because its output depends on a
+context-selected prompt camera. Both use the existing tool registration and lifecycle.
+The default SAM3 pipeline and public request and response model fields retain their
+existing definitions. [Deployment and verification](model-integration-plan.md#public-models-deployment)

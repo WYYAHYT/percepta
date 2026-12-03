@@ -1,0 +1,25 @@
+server:
+  request_timeout_ms: 240000
+warmup:
+  enabled: false
+pipeline:
+  default: [sam_v]
+tools:
+  sam_v:
+    enabled: true
+    backend: subprocess
+    python: uv_envs/sam-v/.venv/bin/python
+    timeout_s: 180
+    device: cuda
+    verify_weights: always
+    checkpoint: checkpoints/sam-v/sam_v_stage2.pth
+    checkpoint_sha256: "0e3858ffe2a04b739243a62a38453df3dc1721e0762a5a0be214286acb0af90a"
+    sam_checkpoint: checkpoints/sam-v/sam_vit_h_4b8939.pth
+    sam_checkpoint_sha256: "a7ac14a085326d9fa6199c8c698c4f0e7280afdbb974d2c4660ec60877b45e35"
+    vggt_checkpoint: checkpoints/sam-v/vggt_1b.pt
+    vggt_checkpoint_sha256: "d15bf50a8615c8225ed48b51ea5cac673d82442ec0309036df555a053253afe0"
+    adapter_options:
+      source_dir: models/SAM-V
+
+cache:
+  enabled: false
